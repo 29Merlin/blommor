@@ -1,0 +1,20 @@
+<header class="site-header">
+    <a class="brand" href="/" aria-label="Blommor home">blommor<span>.</span></a>
+
+    <section class="search-section">
+        <form class="search-form" method="POST">
+            {{search_form.hidden_tag()}}
+            <div class="form-group">
+                {{search_form.search(class="search-input", placeholder="Search...")}}
+                {% if search_form.search.errors %}
+                    <div class="errors">
+                        {% for error in search_form.search.errors %}
+                            <span>{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            {{search_form.submit(class="search-button")}}
+        </form>
+    </section>
+</header>

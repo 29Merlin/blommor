@@ -1,0 +1,21 @@
+<section class="cards-section" aria-label="Discover cards">
+    <div class="card-list">
+        {% for flower in flowers %}
+            <article class="card">
+                {% if flower.image_filename %}
+                    <img
+                        class="card-image"
+                        src="{{ url_for('static', filename='uploads/' ~ flower.image_filename) }}"
+                        alt="{{ flower.name }}"
+                    >
+                {% endif %}
+                <h3>{{ flower.name }}</h3>
+                {% if flower.description %}
+                    <p>{{ flower.description }}</p>
+                {% endif %}
+            </article>
+        {% else %}
+            <p>No flowers are currently available.</p>
+        {% endfor %}
+    </div>
+</section>

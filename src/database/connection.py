@@ -1,8 +1,7 @@
 import os
 import psycopg2
-import psycopg2.extensions.connection as Connection
 from functools import wraps
-from psycopg2.extensions import cursor
+from psycopg2.extensions import connection as Connection, cursor
 from typing import Callable, TypeVar, ParamSpec, Concatenate
 
 def connect_db() -> Connection:

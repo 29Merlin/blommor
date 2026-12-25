@@ -1,5 +1,6 @@
 #!/usr/bin/env python
 import os
+from typing import Sequence
 
 from flask import Flask
 from pymongo import MongoClient

@@ -1,4 +1,4 @@
-from src.database.connection import db_cursor
+from database.connection import db_cursor
 from psycopg2.extensions import cursor
 
 @db_cursor
@@ -9,26 +9,41 @@ def add_flower_type(cur: cursor, name:str) -> None:
     )
 
 @db_cursor
-def add_flower(cur: cursor, name:str, type_id:int, primary_color:str, price:float) -> None:
-    cur.execute(
-        "INSERT INTO flowers (name, type, primary_color, price) VALUES (%s, %s, %s, %s)",
-        (name, type_id, primary_color, price)
-    )
-
-@db_cursor
-def add_flower(cur: cursor, name:str, type:str, primary_color:str, price:float) -> None:
+def add_flower(
+    cur: cursor,
+    name: str,
+    type_name: str,
+    primary_color: str,
+    price: float,
+    stock: int = 1,
+    description: str | None = None,
+    image_filename: str | None = None,
+) -> None:
     cur.execute(
         "SELECT id FROM flower_types WHERE name = %s",
-        (type,)
+        (type_name,)
     )
     type_id = cur.fetchone()
     if not type_id:
         raise ValueError("Flower type not found")
-    add_flower(cur, name, type_id[0],  primary_color, price)
+    cur.execute(
+        """
+        INSERT INTO flowers (
+            name, type, primary_color, price, stock, description, image_filename
+        ) VALUES (%s, %s, %s, %s, %s, %s, %s)
+        """,
+        (name, type_id[0], primary_color, price, stock, description, image_filename)
+    )
 
 @db_cursor
-def get_all_flowers(cur: cursor) -> list[dict]:
-    cur.execute("SELECT name, type, primary_color, price, stock FROM available_flowers")
+def get_all_flowers(cur: cursor) -> list[dict[str, object]]:
+    cur.execute(
+        """
+        SELECT name, type, primary_color, price, stock, description, image_filename
+        FROM available_flowers
+        ORDER BY name
+        """
+    )
     rows = cur.fetchall()
     return [
         {
@@ -36,7 +51,9 @@ def get_all_flowers(cur: cursor) -> list[dict]:
             "type": row[1],
             "primary_color": row[2],
             "price": row[3],
-            "stock": row[4]
+            "stock": row[4],
+            "description": row[5],
+            "image_filename": row[6],
         }
         for row in rows
     ]
